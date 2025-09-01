@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Forgiveness Request</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Arial Rounded MT Bold', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #ffe8e8, #fff5e6);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            max-width: 400px;
+            width: 100%;
+            transition: all 0.4s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .cat-animation {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .cat-face {
+            width: 100px;
+            height: 100px;
+            background: #ffb6c1;
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .cat-ears {
+            position: absolute;
+            top: -15px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .ear {
+            width: 35px;
+            height: 40px;
+            background: #ffb6c1;
+            border-radius: 50% 50% 0 0;
+            transform: rotate(-30deg);
+        }
+
+        .ear.right {
+            transform: rotate(30deg);
+        }
+
+        .cat-eyes {
+            position: absolute;
+            top: 35px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            z-index: 1;
+        }
+
+        .eye {
+            width: 18px;
+            height: 18px;
+            background: #000;
+            border-radius: 50%;
+            animation: blink 4s infinite;
+            z-index: 1;
+        }
+
+        @keyframes blink {
+            0%, 95%, 98%, 100% { height: 18px; }
+            96%, 97% { height: 2px; }
+        }
+
+        .cat-nose {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 8px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .cat-mouth {
+            extreme-absolute;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 8px;
+            background: #ff6b6b;
+            border-radius: 0 0 10px 10px;
+            z-index: 1;
+        }
+
+        .message {
+            font-size: 1.5rem;
+            color: #e91e63;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            line-height: 1.3;
+            position: relative;
+            z-index: 1;
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding: 0 1rem;
+            min-height: 100px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            min-width: 70px;
+            padding: 10px;
+            position: relative;
+            z-index: 11; /* Higher z-index to stay above teleporting element */
+        }
+
+        .option:active {
+            transform: scale(0.95);
+        }
+
+        .option input[type="checkbox"] {
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            accent-color: #4CAF50;
+            -webkit-appearance: none;
+            appearance: none;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            background: white;
+            position: relative;
+            z-index: 12;
+        }
+
+        .option input[type="checkbox"]:checked {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .option input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 20px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .option label {
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+            position: relative;
+            z-index: 11;
+        }
+
+        .yes-option {
+            position: absolute;
+            left: 1rem;
+            bottom: 0;
+            z-index: 11;
+        }
+
+        .no-option {
+            position: absolute;
+            right: 1rem;
+            bottom: 0;
+            z-index: 11;
+        }
+
+        .yes-option input[type="checkbox"] {
+            accent-color: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .no-option input[type="checkbox"] {
+            accent-color: #f44336;
+            border-color: #f44336;
+        }
+
+        .no-option input[type="checkbox"]:checked {
+            background: #f44336;
+            border-color: #f44336;
+        }
+
+        .final-message {
+            font-size: 1.8rem;
+            color: #4CAF50;
+            font-weight: bold;
+            animation: pulseMessage 2s infinite;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            line-height: 1.4;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes pulseMessage {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+
+        .teleporting {
+            position: fixed !important;
+            transition: all 0.2s ease;
+            z-index: 5; /* Lower z-index so it stays behind clickable elements */
+            touch-action: none;
+        }
+
+        .pleading-message {
+            font-size: 1.3rem;
+            color: #ff6b6b;
+            margin-bottom: 2rem;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+            line-height: 1.4;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .back-btn {
+            margin-top: 1.5rem;
+            padding: 12px 25px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            position: relative;
+            z-index: 11; /* Higher z-index to stay above teleporting element */
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
+            background: #1976D2;
+        }
+
+        /* Invisible exit prevention - no visible overlay */
+        .invisible-prevention {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        /* Touch-friendly button styles */
+        button, .option {
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        /* Mobile-specific optimizations */
+        @media (max-width: 480px) {
+            .container {
+                padding: 1rem;
+                border-radius: 20px;
+            }
+            
+            .message {
+                font-size: 1.3rem;
+            }
+            
+            .pleading-message {
+                extreme-size: 1.2rem;
+            }
+            
+            .final-message {
+                font-size: 1.5rem;
+            }
+            
+            .options {
+                min-height: 120px;
+            }
+        }
+
+        /* Ensure clickable elements remain accessible */
+        .clickable-area {
+            position: relative;
+            z-index: 20;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- First Interface -->
+    <div id="first-interface" class="container">
+        <div class="cat-animation">
+            <div class="cat-face">
+                <div class="cat-ears">
+                    <div class="ear left"></div>
+                    <div class="ear right"></div>
+                </div>
+                <div class="cat-eyes">
+                    <div class="eye left"></div>
+                    <div class="eye right"></div>
+                </div>
+                <div class="cat-nose"></div>
+                <div class="cat-mouth"></div>
+            </div>
+        </div>
+        <div class="message">atrey bhai maaf krdo yaar</div>
+        <div class="options">
+            <div class="option yes-option clickable-area" onclick="handleYesClick('first')">
+                <input type="checkbox" id="yes1" onchange="handleCheckboxChange('yes', 'first', this)">
+                <label for="yes1">YES</label>
+            </div>
+            <div class="option no-option clickable-area" onclick="handleNoClick('first')">
+                <input type="checkbox" id="no1" onchange="handleCheckboxChange('no', 'first', this)">
+                <label for="no1">NO</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Response Interface -->
+    <div id="final-response" class="container hidden">
+        <div class="final-message">can we pls go to normal back?</div>
+        <div class="option yes-option clickable-area" style="position: relative; margin: 0 auto;" onclick="handleFinalYes()">
+            <input type="checkbox" id="final-yes" onchange="handleFinalCheckbox(this)">
+            <label for="final-yes">YES</label>
+        </div>
+    </div>
+
+    <!-- Second Interface -->
+    <div id="second-interface" class="container hidden">
+        <div class="pleading-message">bhai pls pls pls pls maaf krde 🙏</div>
+        <div class="options">
+            <div class="option yes-option clickable-area" onclick="handleYesClick('second')">
+                <input type="checkbox" id="yes2" onchange="handleCheckboxChange('yes', 'second', this)">
+                <label for="yes2">YES</label>
+            </div>
+            <div class="option no-option teleporting" id="teleporting-no" onclick="handleTeleportClick(event)">
+                <input type="checkbox" id="no2" onchange="handleCheckboxChange('no', 'second', this)">
+                <label for="no2">NO</label>
+            </div>
+        </div>
+        <button class="back-btn clickable-area" onclick="goBackToFirst()">Go Back</button>
+    </div>
+
+    <!-- Invisible exit prevention layer -->
+    <div id="invisible-prevention" class="invisible-prevention hidden"></div>
+
+    <script>
+        // Track previous positions to avoid repetition
+        let previousPositions = [];
+        let gridSize = 8;
+        let finalYesSelected = false;
+        let exitPreventionEnabled = false;
+        
+        function handleCheckboxChange(choice, interface, checkbox) {
+            if (choice === 'yes') {
+                selectOption('yes', interface);
+            } else if (choice === 'no' && interface === 'first') {
+                selectOption('no', interface);
+            }
+        }
+        
+        function handleYesClick(interface) {
+            const checkbox = interface === 'first' ? document.getElementById('yes1') : document.getElementById('yes2');
+            checkbox.checked = true;
+            selectOption('yes', interface);
+        }
+        
+        function handleNoClick(interface) {
+            if (interface === 'first') {
+                const checkbox = document.getElementById('no1');
+                checkbox.checked = true;
+                selectOption('no', interface);
+            }
+        }
+        
+        function handleFinalCheckbox(checkbox) {
+            if (checkbox.checked) {
+                handleFinalYes();
+            }
+        }
+        
+        function handleFinalYes() {
+            finalYesSelected = true;
+            disableExitPrevention();
+            resetAll();
+        }
+        
+        function handleTeleportClick(event) {
+            event.stopPropagation();
+            teleportOption(event);
+            const checkbox = document.getElementById('no2');
+            checkbox.checked = true;
+        }
+
+        function selectOption(choice, interface) {
+            if (choice === 'yes') {
+                if (interface === 'first' || interface === 'second') {
+                    document.getElementById('first-interface').classList.add('hidden');
+                    document.getElementById('second-interface').classList.add('hidden');
+                    document.getElementById('final-response').classList.remove('hidden');
+                    enableExitPrevention();
+                }
+            } else if (choice === 'no' && interface === 'first') {
+                document.getElementById('first-interface').classList.add('hidden');
+                document.getElementById('second-interface').classList.remove('hidden');
+                previousPositions = [];
+            }
+        }
+
+        function teleportOption(event) {
+            event.stopPropagation();
+            
+            const noOption = document.getElementById('teleporting-no');
+            const checkbox = document.getElementById('no2');
+            
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            const elementWidth = noOption.offsetWidth;
+            const elementHeight = noOption.offsetHeight;
+            const maxX = viewportWidth - elementWidth - 30;
+            const maxY = viewportHeight - elementHeight - 30;
+            
+            let randomX, randomY, positionKey;
+            let attempts = 0;
+            const maxAttempts = 20;
+            
+            do {
+                const gridX = Math.floor(Math.random() * gridSize);
+                const gridY = Math.floor(Math.random() * gridSize);
+                
+                randomX = Math.max(15, Math.floor((gridX / gridSize) * maxX));
+                randomY = Math.max(15, Math.floor((gridY / gridSize) * maxY));
+                
+                randomX += Math.random() * (maxX / gridSize) * 0.8;
+                randomY += Math.random() * (maxY / gridSize) * 0.8;
+                
+                randomX = Math.min(randomX, maxX);
+                randomY = Math.min(randomY, maxY);
+                
+                const gridCellX = Math.floor(randomX / (maxX / gridSize));
+                const gridCellY = Math.floor(randomY / (maxY / gridSize));
+                positionKey = `${gridCellX},${gridCellY}`;
+                
+                attempts++;
+                
+                if (attempts >= maxAttempts) {
+                    previousPositions = [];
+                    break;
+                }
+                
+            } while (previousPositions.includes(positionKey));
+            
+            previousPositions.push(positionKey);
+            if (previousPositions.length > 5) {
+                previousPositions.shift();
+            }
+            
+            noOption.style.position = 'fixed';
+            noOption.style.left = Math.round(randomX) + 'px';
+            noOption.style.top = Math.round(randomY) + 'px';
+            noOption.style.transition = 'none';
+            noOption.style.transform = 'scale(1.2)';
+            noOption.style.zIndex = '5'; // Keep teleporting element behind clickable items
+            
+            setTimeout(() => {
+                noOption.style.transition = 'all 0.2s ease';
+                noOption.style.transform = 'scale(1) translateY(-5px)';
+                
+                setTimeout(() => {
+                    noOption.style.transform = 'scale(1) translateY(0px)';
+                }, 100);
+            }, 50);
+            
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+
+        function enableExitPrevention() {
+            if (exitPreventionEnabled) return;
+            exitPreventionEnabled = true;
+            
+            // Prevent back navigation
+            history.pushState(null, null, document.URL);
+            window.addEventListener('popstate', function(event) {
+                history.pushState(null, null, document.URL);
+                bringBackToFocus();
+            });
+            
+            // Prevent app switching
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden && !finalYesSelected) {
+                    bringBackToFocus();
+                }
+            });
+            
+            // Keep bringing focus back
+            window.addEventListener('blur', function() {
+                if (!finalYesSelected) {
+                    setTimeout(() => window.focus(), 100);
+                }
+            });
+            
+            // Prevent context menu
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                bringBackToFocus();
+            });
+            
+            // Prevent escape key
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && !finalYesSelected) {
+                    event.preventDefault();
+                    bringBackToFocus();
+                }
+            });
+            
+            document.getElementById('invisible-prevention').classList.remove('hidden');
+        }
+
+        function disableExitPrevention() {
+            exitPreventionEnabled = false;
+            document.getElementById('invisible-prevention').classList.add('hidden');
+            window.removeEventListener('popstate', enableExitPrevention);
+            document.removeEventListener('visibilitychange', enableExitPrevention);
+            window.removeEventListener('blur', enableExitPrevention);
+            document.removeEventListener('contextmenu', enableExitPrevention);
+            document.removeEventListener('keydown', enableExitPrevention);
+        }
+
+        function bringBackToFocus() {
+            // Silently bring the interface back into focus
+            window.focus();
+            
+            // Vibrate to indicate something happened
+            if (navigator.vibrate) {
+                navigator.vibrate([100, 50, 100]);
+            }
+            
+            // Ensure the final response is visible
+            document.getElementById('final-response').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+
+        function goBackToFirst() {
+            document.getElementById('second-interface').classList.add('hidden');
+            document.getElementById('first-interface').classList.remove('hidden');
+            
+            const noOption = document.getElementById('teleporting-no');
+            noOption.style.position = 'absolute';
+            noOption.style.left = '';
+            noOption.style.top = '';
+            noOption.style.right = '1rem';
+            noOption.style.bottom = '0';
+            noOption.style.transform = '';
+        }
+
+        function resetAll() {
+            document.getElementById('final-response').classList.add('hidden');
+            document.getElementById('first-interface').classList.remove('hidden');
+            
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            const noOption = document.getElementById('teleporting-no');
+            noOption.style.position = 'absolute';
+            noOption.style.left = '';
+            noOption.style.top = '';
+            noOption.style.right = '1rem';
+            noOption.style.bottom = '0';
+            noOption.style.transform = '';
+            
+            previousPositions = [];
+            finalYesSelected = false;
+            disableExitPrevention();
+        }
+
+        // Mobile optimizations
+        document.addEventListener('touchstart', function() {}, { passive: true });
+
+        document.addEventListener('dblclick', function(e) {
+            e.preventDefault();
+        }, { passive: false });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => {
+                option.style.minHeight = '60px';
+                option.style.minWidth = '80px';
+            });
+        });
+    </script>
+</body>
+</html>
